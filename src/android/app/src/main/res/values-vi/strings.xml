@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Minis</string>
+    <string name="app_name">MinisPro</string>
     <string name="new_chat">Cuộc trò chuyện mới</string>
     <string name="settings">Cài đặt</string>
     <string name="providers">Nhà cung cấp</string>

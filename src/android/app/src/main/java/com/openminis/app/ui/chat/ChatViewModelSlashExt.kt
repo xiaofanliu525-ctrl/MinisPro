@@ -24,8 +24,14 @@ import androidx.compose.material.icons.filled.Compress
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material.icons.outlined.Smartphone
+import androidx.compose.material.icons.outlined.Terminal
 import com.openminis.app.data.BPETokenizer
 import com.openminis.app.data.ContextOffload
 import com.openminis.app.data.ContextPolicy
@@ -163,8 +169,33 @@ internal fun ChatViewModel.filteredSlashCommands(): List<SlashCommand> {
                 isMcp = true,
             )
         } ?: emptyList()
-    val all = base + skillRows + mcpRows
-    return if (filter.isEmpty()) all else all.filter { it.title.lowercase().contains(filter) }
+    val existingIds = base.map { it.id }.toSet()
+    val proRows: List<SlashCommand> = com.minispro.core.slash.SlashCommandCatalog.all
+        .filter { it.id !in existingIds }
+        .map { spec ->
+            val icon = when (spec.category) {
+                com.minispro.core.slash.SlashCategory.SESSION -> Icons.Outlined.AutoAwesome
+                com.minispro.core.slash.SlashCategory.MODE -> Icons.Outlined.AutoAwesome
+                com.minispro.core.slash.SlashCategory.THINKING -> Icons.Outlined.Psychology
+                com.minispro.core.slash.SlashCategory.MEMORY -> Icons.Outlined.Hub
+                com.minispro.core.slash.SlashCategory.DEVICE_ROOT -> Icons.Outlined.Smartphone
+                com.minispro.core.slash.SlashCategory.SYSTEM -> Icons.Outlined.Security
+            }
+            SlashCommand(
+                id = spec.id,
+                icon = icon,
+                title = spec.command,
+                subtitle = "${spec.titleZh} · ${spec.subtitleZh}",
+            )
+        }
+    val all = base + proRows + skillRows + mcpRows
+    if (filter.isEmpty()) return all
+    val catalogMatches = com.minispro.core.slash.SlashCommandCatalog.search(filter).map { it.id }.toSet()
+    return all.filter {
+        it.id in catalogMatches ||
+            it.title.lowercase().contains(filter) ||
+            it.subtitle.lowercase().contains(filter)
+    }
 }
 
 /**

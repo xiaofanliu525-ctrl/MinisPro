@@ -187,6 +187,7 @@ object Routes {
     const val AGENT_TRANSCRIPT = "agent_transcript/{sessionId}"
     fun agentTranscript(sessionId: String) = "agent_transcript/$sessionId"
     const val MEMORY = "memory"
+    const val MEMORY_GRAPH = "memory_graph"
     /** [T-p2-agent-settings] Settings › Agents. */
     const val AGENTS = "agents"
     // [T-sub-agents-v1] The roster the main model delegates to by name.
@@ -467,35 +468,9 @@ fun AppNavigation(
             mode == 2 -> Routes.chat("__new__${java.util.UUID.randomUUID()}")
             mode == 3 -> null
             else -> {
-                // [T-android-first-launch-lands-home] No history → Home, not a
-                // fresh draft. Auto mode is the DEFAULT, and it used to fall
-                // through to a new chat here: a device with providers but no
-                // sessions yet opened straight into an empty composer instead
-                // of the list. "Resume what I was doing" has nothing to resume
-                // when nothing was ever done.
-                // [T-child-session-leak] "Resume what I was doing" must never
-                // land in a hidden agent child session.
-                val latest = chatRepository.dao.listSessions().firstOrNull { !it.isChild }
-                    ?: return@LaunchedEffect
-                val fresh = System.currentTimeMillis() - latest.updatedAt < autoThresholdMs
-                // [XSessionDiag] Hypothesis 1: auto mode silently RESUMES the most
-                // recently updated session, so a restored backup whose updatedAt is
-                // the iPhone's own timestamp can look "fresh" and be presented as
-                // the landing chat — the user believes they are in a new chat.
-                // Logs the exact inputs to the freshness test and where it navigated.
-                // Runs once per cold start; no measurable cost.
-                run {
-                    val now = System.currentTimeMillis()
-                    com.openminis.app.logging.AppLogger.info(
-                        "XSessionDiag",
-                        "[XSessionDiag] launch/auto: candidate=${latest.id.take(8)} " +
-                            "title=${latest.title?.take(24)} " +
-                            "updatedAt=${latest.updatedAt} now=$now " +
-                            "ageMs=${now - latest.updatedAt} thresholdMs=$autoThresholdMs " +
-                            "fresh=$fresh -> ${if (fresh) "RESUME_EXISTING" else "NEW_DRAFT"}",
-                    )
-                }
-                if (fresh) Routes.chat(latest.id) else Routes.chat("__new__${java.util.UUID.randomUUID()}")
+                // MinisPro 2.1: land on the 4-tab Floating Liquid Glass Workbench on cold start
+                // so users immediately see 对话 / 星图 / 大脑 / 控制台 (explicit mode 1/2 still honoured).
+                null
             }
         }
         if (target != null) {
@@ -628,26 +603,40 @@ fun AppNavigation(
         enterTransition = {
             slideIntoContainer(
                 AnimatedContentTransitionScope.SlideDirection.Start,
-                animationSpec = tween(300, easing = EmphasizedDecelerate),
-            ) + fadeIn(animationSpec = tween(300, easing = EmphasizedDecelerate))
+                animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.84f, stiffness = 360f),
+            ) + androidx.compose.animation.scaleIn(
+                initialScale = 0.965f,
+                animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.84f, stiffness = 360f),
+            ) + fadeIn(animationSpec = androidx.compose.animation.core.spring(dampingRatio = 1.0f, stiffness = 1400f))
         },
         exitTransition = {
             slideOutOfContainer(
                 AnimatedContentTransitionScope.SlideDirection.Start,
-                animationSpec = tween(200, easing = EmphasizedAccelerate),
-            ) + fadeOut(animationSpec = tween(200, easing = EmphasizedAccelerate))
+                animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.92f, stiffness = 420f),
+                targetOffset = { (it * 0.18f).toInt() },
+            ) + androidx.compose.animation.scaleOut(
+                targetScale = 0.94f,
+                animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.92f, stiffness = 420f),
+            ) + fadeOut(animationSpec = tween(180, easing = EmphasizedAccelerate))
         },
         popEnterTransition = {
             slideIntoContainer(
                 AnimatedContentTransitionScope.SlideDirection.End,
-                animationSpec = tween(300, easing = EmphasizedDecelerate),
-            ) + fadeIn(animationSpec = tween(300, easing = EmphasizedDecelerate))
+                animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.88f, stiffness = 360f),
+                initialOffset = { -(it * 0.18f).toInt() },
+            ) + androidx.compose.animation.scaleIn(
+                initialScale = 0.94f,
+                animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.88f, stiffness = 360f),
+            ) + fadeIn(animationSpec = androidx.compose.animation.core.spring(dampingRatio = 1.0f, stiffness = 1400f))
         },
         popExitTransition = {
             slideOutOfContainer(
                 AnimatedContentTransitionScope.SlideDirection.End,
-                animationSpec = tween(200, easing = EmphasizedAccelerate),
-            ) + fadeOut(animationSpec = tween(200, easing = EmphasizedAccelerate))
+                animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.86f, stiffness = 420f),
+            ) + androidx.compose.animation.scaleOut(
+                targetScale = 0.96f,
+                animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.86f, stiffness = 420f),
+            ) + fadeOut(animationSpec = tween(180, easing = EmphasizedAccelerate))
         },
     ) {
         // [T-android-tablet-split] SESSION_LIST and CHAT both render the same
@@ -1492,8 +1481,19 @@ fun AppNavigation(
                     onFileClick = { fileName, isGlobal ->
                         navController.safeNavigate(Routes.memoryFileEdit(fileName, isGlobal))
                     },
+                    onOpenMemoryGraph = {
+                        navController.safeNavigate(Routes.MEMORY_GRAPH)
+                    },
                 )
             }
+        }
+
+        composable(Routes.MEMORY_GRAPH) {
+            val hub = remember { com.openminis.app.pro.ProHarnessHub.get(context) }
+            com.openminis.app.ui.memory.MemoryHubScreen(
+                hub = hub,
+                onBack = { navController.safePopBackStack() },
+            )
         }
 
         // [T-mcp-integration-android] MCP Integrations management screen.

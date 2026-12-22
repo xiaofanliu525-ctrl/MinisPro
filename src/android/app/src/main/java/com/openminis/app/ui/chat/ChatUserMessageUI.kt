@@ -421,7 +421,10 @@ internal fun UserMessageBubble(
                     ) {
                         val textColor = if (isQueued) secondaryTextColor else MaterialTheme.colorScheme.onSurface
                         val bubbleBg = if (isQueued) Color.Transparent else userBubbleColor
-                        val shape = RoundedCornerShape(18.dp)
+                        val shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = 22.dp, bottomEnd = 6.dp)
+                        val borderMod = if (!isQueued) {
+                            Modifier.border(0.75.dp, com.openminis.app.ui.motion.MinisProColors.accent.copy(alpha = 0.20f), shape)
+                        } else Modifier
                         val dashedStroke = if (isQueued) {
                             Modifier.drawBehind {
                                 val stroke = androidx.compose.ui.graphics.drawscope.Stroke(
@@ -483,8 +486,9 @@ internal fun UserMessageBubble(
                                     modifier = bubbleModifier
                                         .background(bubbleBg, shape)
                                         .clip(shape)
+                                        .then(borderMod)
                                         .then(dashedStroke)
-                                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                                        .padding(horizontal = 15.dp, vertical = 10.dp),
                                 )
                             }
                         }

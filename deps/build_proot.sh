@@ -98,15 +98,16 @@ resolve_ndk() {
     fi
 
     # Auto-detect highest available NDK in the SDK folder
-    local base="$HOME/Library/Android/sdk/ndk"
-    if [ -d "$base" ]; then
-        local latest
-        latest=$(ls "$base" 2>/dev/null | sort -V | tail -n 1)
-        if [ -n "$latest" ]; then
-            echo "$base/$latest"
-            return
+    for base in "$HOME/Library/Android/sdk/ndk" "${ANDROID_HOME:-}/ndk" "${ANDROID_SDK_ROOT:-}/ndk"; do
+        if [ -n "$base" ] && [ -d "$base" ]; then
+            local latest
+            latest=$(ls "$base" 2>/dev/null | sort -V | tail -n 1)
+            if [ -n "$latest" ]; then
+                echo "$base/$latest"
+                return
+            fi
         fi
-    fi
+    done
 
     log_error "Android NDK not found. Set \$ANDROID_NDK_HOME or install via Android Studio."
 }
@@ -117,9 +118,10 @@ setup_toolchain() {
 
     local host_tag
     case "$(uname -s)-$(uname -m)" in
-        Darwin-*)         host_tag="darwin-x86_64" ;;
-        Linux-x86_64)     host_tag="linux-x86_64" ;;
-        *)                log_error "Unsupported host: $(uname -s) $(uname -m)" ;;
+        Darwin-*)                     host_tag="darwin-x86_64" ;;
+        Linux-x86_64)                 host_tag="linux-x86_64" ;;
+        MINGW*-*|MSYS*-*|CYGWIN*-*)   host_tag="windows-x86_64" ;;
+        *)                            log_error "Unsupported host: $(uname -s) $(uname -m)" ;;
     esac
 
     TOOLCHAIN_BIN="$NDK_HOME/toolchains/llvm/prebuilt/$host_tag/bin"

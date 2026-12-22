@@ -2780,6 +2780,9 @@ class ChatViewModel(
             // would reject.
             rosterNames = providerRepository.subAgents.map { it.name },
             userAskExposed = userAskExposedThisRun,
+        ) + com.openminis.app.tools.MinisProTools.allDefinitions(
+            rootAvailable = true,
+            skydiveEnabled = com.minispro.core.runtime.FeatureFlags.SKYDIVE_ENABLED,
         )
 
     /**
@@ -4438,7 +4441,9 @@ class ChatViewModel(
             "memory" -> toggleMemoryEnabled()
             "thinking" -> toggleThinking()
             "clear" -> _clearChatConfirmRequested.value = true
-            else -> AppLogger.info(TAG, "[Slash] unrecognized id=${cmd.id} — no dispatch")
+            else -> if (!ProHarnessBridge.handleSlashCommand(cmd.id, context, activeSessionId)) {
+                AppLogger.info(TAG, "[Slash] unrecognized id=${cmd.id} — no dispatch")
+            }
         }
         // [T-android-slash-menu-align-ios-prepend] Action command: restore the
         // saved ORIGINAL (stripping the injected "/ " prefix) so the body text
@@ -4556,9 +4561,15 @@ class ChatViewModel(
         if (first != '/' && first != '／') return false
         val name = trimmed.drop(1).lowercase()
         val cmd = availableSlashCommands.firstOrNull { it.title.lowercase() == name }
-            ?: return false
-        executeSlashCommand(cmd)
-        return true
+        if (cmd != null) {
+            executeSlashCommand(cmd)
+            return true
+        }
+        val proSpec = com.minispro.core.slash.SlashCommandCatalog.all.firstOrNull { spec ->
+            spec.command.lowercase() == name || spec.aliases.any { it.lowercase() == name }
+        } ?: return false
+        endSlashSessionForSend()
+        return ProHarnessBridge.handleSlashCommand(proSpec.id, context, activeSessionId)
     }
 
     /**
@@ -10582,6 +10593,22 @@ class ChatViewModel(
             // [FIX-261029-09] The time the model is told, stored with the prompt.
             val sentTime = userPromptSentTime(activeSessionId, trimmed)
             val persistedUser = chatRepository.appendMessage(activeSessionId, "user", userPartsJson, sentTime = sentTime)
+            // MinisPro 2.1: zero-LLM-cost transcript indexing for instant Chinese FTS recall
+            val indexedUserText = trimmed
+            val indexedUserSid = activeSessionId
+            val indexedUserId = persistedUser.id
+            if (indexedUserText.isNotBlank()) {
+                viewModelScope.launch(Dispatchers.IO) {
+                    runCatching {
+                        com.openminis.app.pro.ProHarnessHub.get(context).memoryV2.indexTranscript(
+                            indexedUserSid,
+                            indexedUserId,
+                            "user",
+                            indexedUserText,
+                        )
+                    }
+                }
+            }
 
             val userMsg = ChatMessage(
                 id = persistedUser.id,
@@ -14084,6 +14111,45 @@ class ChatViewModel(
                 contentParts = assistantParts,
                 reasoningContent = turnReasoningContent,
             ))
+            // MinisPro 2.1: live Brain X-Ray trace recording + zero-cost assistant transcript indexing
+            runCatching {
+                val hub = com.openminis.app.pro.ProHarnessHub.get(context)
+                val traceSid = realSessionId.ifEmpty { sessionId }
+                if (!turnReasoningContent.isNullOrBlank()) {
+                    hub.traceStore.record(
+                        sessionId = traceSid,
+                        kind = com.minispro.core.thinking.TraceNodeKind.THOUGHT,
+                        title = "第 ${turn + 1} 轮推理思考",
+                        content = turnReasoningContent,
+                        tokensUsed = 0,
+                        success = true,
+                    )
+                }
+                if (toolCalls.isNotEmpty()) {
+                    hub.traceStore.record(
+                        sessionId = traceSid,
+                        kind = com.minispro.core.thinking.TraceNodeKind.DECISION,
+                        title = "调用 ${toolCalls.size} 个工具",
+                        content = toolCalls.joinToString("\n") { (_, tName, tArgs) -> "• $tName ${tArgs.toString().take(120)}" },
+                        success = true,
+                    )
+                } else if (turnText.isNotBlank()) {
+                    hub.traceStore.record(
+                        sessionId = traceSid,
+                        kind = com.minispro.core.thinking.TraceNodeKind.VERIFY,
+                        title = "输出最终回复",
+                        content = turnText.take(600),
+                        success = true,
+                    )
+                }
+                if (turnText.isNotBlank()) {
+                    viewModelScope.launch(Dispatchers.IO) {
+                        runCatching {
+                            hub.memoryV2.indexTranscript(traceSid, "$assistantId:$turn", "assistant", turnText)
+                        }
+                    }
+                }
+            }
             uncommittedBlocksFrom = assistantId to allToolBlocks.size
 
             // [T-b13-empty-fallback] A turn with content ends the empty streak.
@@ -15677,7 +15743,8 @@ class ChatViewModel(
                         )
                     },
                 )
-            else -> ToolExecutionResult("Unknown tool: $name", false)
+            else -> ProHarnessBridge.executeExtensionTool(name, argsJson, activeSessionId, toolId, context)
+                ?: ToolExecutionResult("Unknown tool: $name", false)
         }
     }
 
@@ -18439,6 +18506,16 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
                 append("\n\n")
                 append(dailyMemoryFragment)
             }
+            // MinisPro identity & extension capabilities (byte-stable for prompt cache)
+            append("\n\nMinisPro capabilities (you ARE MinisPro, an enhanced edition built on OpenMinis):\n")
+            append("- root_tool: Curated Root actions via KernelSU/SukiSU/Magisk/APatch (exec, freeze, unfreeze, keepalive, backup_app, diagnostics, logs) with reversible audit log.\n")
+            if (com.minispro.core.runtime.FeatureFlags.SKYDIVE_ENABLED) {
+                append("- skydive_control: Live screen automation overlay with draggable pause/stop pill, touch yield, and Root hidden virtual display mode (main_screen / root_virtual_display).\n")
+            }
+            append("- memory_v2_query: Chinese jieba FTS + bi-temporal fact + graph hybrid recall with optional time-travel timestamp.\n")
+            append("- experience_learn: Save a solved workflow as a reusable SKILL.md draft.\n")
+            append("- apply_patch / hashline_edit: Multi-file tolerant patch and hash-anchored line-range edits (auto workspace snapshots taken before mutations).\n")
+            append("- When asked how you differ from plain Minis, describe these real MinisPro tools honestly and concisely.\n")
             // Runtime context goes last so the prefix above stays byte-stable
             // across requests. Keep ordering deterministic (lang → model count)
             // — any reorder defeats the cache.

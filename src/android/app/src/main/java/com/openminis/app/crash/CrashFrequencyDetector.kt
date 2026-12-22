@@ -660,12 +660,11 @@ object CrashFrequencyDetector {
             val uri = FileProvider.getUriForFile(ctx, authority, zip)
             val date = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date())
             val subject = ctx.getString(R.string.crash_freq_email_subject, date)
-            // Project crash-report inbox — a public alias, safe to ship in
-            // open-source builds (replaced the maintainer's personal email).
-            val recipient = "dev@openminis.app"
-
+            // Downstream fork (MinisPro): never route crash logs to the upstream
+            // OpenMinis maintainer mailbox. Use the generic share sheet so the
+            // user chooses where to save or submit the crash zip.
             val launched: Boolean = if (emailOnly) {
-                tryLaunchMailto(ctx, recipient, subject, uri)
+                tryLaunchMailto(ctx, "", subject, uri)
             } else {
                 tryLaunchShare(ctx, uri, subject)
             }
@@ -737,7 +736,7 @@ object CrashFrequencyDetector {
                 // the extension hint, so this is what gets the chip to
                 // appear in Gmail.
                 type = "application/zip"
-                putExtra(Intent.EXTRA_EMAIL, arrayOf(recipient))
+                putExtra(Intent.EXTRA_EMAIL, if (recipient.isNotBlank()) arrayOf(recipient) else emptyArray())
                 putExtra(Intent.EXTRA_SUBJECT, subject)
                 putExtra(Intent.EXTRA_TEXT, body)
                 putExtra(Intent.EXTRA_STREAM, attachment)

@@ -20,6 +20,7 @@
          policy, not an OS runtime check, and Minis ships as a sideload.
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <!-- [T-android-backup-fgs] BackupForegroundService is a dataSync service:
          required on Android 14+ to call startForeground with that type. Unlike
          the agent service (moved to mediaPlayback over the 6h/24h cap), a
@@ -244,6 +245,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="minispro" />
                 <data android:scheme="minis" />
             </intent-filter>
         </activity>
@@ -412,7 +414,7 @@
             android:excludeFromRecents="false"
             android:theme="@style/Theme.Minis">
             <intent-filter>
-                <action android:name="com.openminis.app.action.OPEN_WEBAPP" />
+                <action android:name="com.minispro.app.action.OPEN_WEBAPP" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>

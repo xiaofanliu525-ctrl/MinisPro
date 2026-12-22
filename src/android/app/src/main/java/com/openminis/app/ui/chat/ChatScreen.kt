@@ -588,6 +588,8 @@ fun ChatScreen(
     /** [T-android-picker-provider-edit] Open one provider instance's settings —
      *  wired to the edit button on each provider section of the model picker. */
     onEditProviderClick: (instanceId: String) -> Unit = {},
+    /** MinisPro: route navigation hook for slash commands (`/terminal`, `/skills`, `/mcp`). */
+    onNavigateRoute: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -3244,7 +3246,7 @@ fun ChatScreen(
                                 showChatTitlePill
                                     && sessionTitle.isNotBlank()
                                     && sessionTitle != "New Chat" -> sessionTitle
-                                topBarSoul.name.isNotBlank() -> topBarSoul.name
+                                topBarSoul.name.isNotBlank() && topBarSoul.name != "Minis" -> topBarSoul.name
                                 else -> stringResource(R.string.app_name)
                             }
                             Text(
@@ -6110,14 +6112,25 @@ fun ChatScreen(
                     rows = { chatSearch.publishedRows() },
                     modifier = Modifier.align(Alignment.TopCenter).floatingObstacle("scheduledPill"),
                 )
-                // [PAR-261118-01] The first New Chat's tip about the folders (iOS EmptyChatDirectoryTimeline).
-                EmptyChatWorkspaceHint(
-                    sessionId = sessionId,
-                    messagesEmpty = messages.isEmpty(),
-                    chatRepository = chatRepository,
-                    onBrowse = onBrowseChatFiles,
-                    modifier = Modifier.align(Alignment.Center),
-                )
+                // MinisPro 2.1 Empty-Chat Smart Launchpad (replaces plain blank empty chat)
+                val proHubEmpty = remember(context) { com.openminis.app.pro.ProHarnessHub.get(context) }
+                val proPolicyEmpty by proHubEmpty.policyTier.collectAsState()
+                if (messages.isEmpty()) {
+                    ChatSmartLaunchpad(
+                        policyTier = proPolicyEmpty,
+                        onFillPrompt = { prompt -> viewModel.setInputText(prompt) },
+                        onOpenSlashLauncher = { ProHarnessBridge.openSlashSheet() },
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                } else {
+                    EmptyChatWorkspaceHint(
+                        sessionId = sessionId,
+                        messagesEmpty = messages.isEmpty(),
+                        chatRepository = chatRepository,
+                        onBrowse = onBrowseChatFiles,
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                }
             }
 
             // T-chat-title-pill-edit: reuse SessionEditSheet from the session
@@ -6172,6 +6185,28 @@ fun ChatScreen(
                     .padding(top = 2.dp, bottom = 8.dp)
                     .measureChatComposerInset(composerInset),
             ) {
+                // Thumb-zone Fluid Status Island right above the composer input bar
+                val proHubDock = remember(context) { com.openminis.app.pro.ProHarnessHub.get(context) }
+                val proModeDock by proHubDock.executionMode.collectAsState()
+                val proPolicyDock by proHubDock.policyTier.collectAsState()
+                val proChecklistDock by proHubDock.checklist.collectAsState()
+                com.openminis.app.ui.pro.ProTopStatusBar(
+                    mode = proModeDock,
+                    policyTier = proPolicyDock,
+                    checklist = proChecklistDock,
+                    onCycleMode = {
+                        val entries = com.minispro.core.runtime.ExecutionMode.entries
+                        proHubDock.setExecutionMode(entries[(proModeDock.ordinal + 1) % entries.size])
+                    },
+                    onSelectMode = { picked -> proHubDock.setExecutionMode(picked) },
+                    onSelectPolicyTier = { tier ->
+                        proHubDock.setPolicyTier(tier)
+                        com.openminis.app.fileguard.FileGuardWiring.refresh()
+                    },
+                    onOpenBrainXRay = { ProHarnessBridge.openBrainXRay() },
+                    onOpenMemoryHub = { ProHarnessBridge.openMemoryHub() },
+                    onOpenSlashSheet = { ProHarnessBridge.openSlashSheet() },
+                )
                 // T13 banner moved INSIDE the LazyColumn so it renders at the
                 // visual end of the message list (mirrors iOS — see the
                 // banner item before items() in the LazyColumn block above).
@@ -6272,7 +6307,14 @@ fun ChatScreen(
                                     // [T-android-slash-picker-fontscale] Defaults
                                     // match this list's own row (14sp/11sp text,
                                     // 7dp padding, 18dp icon).
-                                    .height(slashPickerHeight())
+                                .height(
+                                    run {
+                                        val maxH = slashPickerHeight()
+                                        val rows = filteredSlashCommands.size.coerceIn(1, SLASH_PICKER_VISIBLE_ROWS)
+                                        val rowDp = ((maxH - 8.dp) / SLASH_PICKER_VISIBLE_ROWS)
+                                        (rowDp * rows + 20.dp).coerceAtMost(maxH + 12.dp)
+                                    },
+                                )
                                     .verticalScrollbar(slashListState),
                             ) {
                             itemsIndexed(filteredSlashCommands, key = { _, c -> c.id }) { index, cmd ->
@@ -8551,6 +8593,130 @@ fun ChatScreen(
             sessionId = sessionId,
             onDismiss = { showMcpsSheet = false },
         )
+    }
+
+    // MinisPro visual overlays: Slash Command Picker, Memory Hub, Brain X-Ray, Utility Sheets & Skydive Guidance
+    val proHubForSheets = remember(context) { com.openminis.app.pro.ProHarnessHub.get(context) }
+    val showProSlashSheet by ProHarnessBridge.showSlashSheet.collectAsState()
+    val showProMemoryHub by ProHarnessBridge.showMemoryHub.collectAsState()
+    val showProBrainXRay by ProHarnessBridge.showBrainXRay.collectAsState()
+    val proUtilitySheet by ProHarnessBridge.activeUtilitySheet.collectAsState()
+    val proSkydiveIssue by ProHarnessBridge.skydiveIssue.collectAsState()
+    var proRootAvailable by remember { mutableStateOf(false) }
+    var proPinnedTick by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) {
+        ProHarnessBridge.navEvents.collect { route ->
+            if (route.startsWith("terminal")) onOpenTerminal()
+            else onNavigateRoute(route)
+        }
+    }
+    LaunchedEffect(showProSlashSheet) {
+        if (showProSlashSheet) {
+            proRootAvailable = com.openminis.app.root.RootShellManager.detect(forceRefresh = true).available
+        }
+    }
+    LaunchedEffect(sessionId) {
+        proHubForSheets.traceStore.bindSession(sessionId)
+    }
+    if (showProSlashSheet) {
+        val pinnedIds = remember(proPinnedTick) { proHubForSheets.pinnedSlashIds() }
+        com.openminis.app.ui.slash.SlashCommandPickerSheet(
+            pinnedIds = pinnedIds,
+            rootAvailable = proRootAvailable,
+            onDismiss = { ProHarnessBridge.closeSlashSheet() },
+            onSelect = { spec ->
+                ProHarnessBridge.closeSlashSheet()
+                if (!ProHarnessBridge.handleSlashCommand(spec.id, context, sessionId)) {
+                    viewModel.setInputText("/${spec.command} ")
+                }
+            },
+            onTogglePin = { id ->
+                proHubForSheets.togglePinnedSlash(id)
+                proPinnedTick++
+            },
+        )
+    }
+    if (showProMemoryHub) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { ProHarnessBridge.closeMemoryHub() },
+            properties = androidx.compose.ui.window.DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+            ),
+        ) {
+            com.openminis.app.ui.motion.MinisFullScreenEntrance(
+                onBack = { ProHarnessBridge.closeMemoryHub() },
+            ) {
+                com.openminis.app.ui.memory.MemoryHubScreen(
+                    hub = proHubForSheets,
+                    onBack = { ProHarnessBridge.closeMemoryHub() },
+                    onBackfillHistory = {
+                        val s = com.openminis.app.pro.MinisProHistoryBackfill.run(chatRepository, proHubForSheets)
+                        "已同步 ${s.sessionsScanned} 个会话 · ${s.transcriptsIndexed} 条原话 · ${s.factsCreated} 条事实 · ${s.traceNodesImported} 个思考节点"
+                    },
+                )
+            }
+        }
+    }
+    if (showProBrainXRay) {
+        val liveTraceNodes by proHubForSheets.traceStore.liveNodes.collectAsState()
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { ProHarnessBridge.closeBrainXRay() },
+            properties = androidx.compose.ui.window.DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+            ),
+        ) {
+            com.openminis.app.ui.motion.MinisFullScreenEntrance(
+                onBack = { ProHarnessBridge.closeBrainXRay() },
+            ) {
+                com.openminis.app.ui.brain.BrainXRayScreen(
+                    nodes = liveTraceNodes,
+                    onBack = { ProHarnessBridge.closeBrainXRay() },
+                )
+            }
+        }
+    }
+    when (proUtilitySheet) {
+        ProHarnessBridge.UtilitySheet.ROOT_TOOLBOX, ProHarnessBridge.UtilitySheet.FREEZE_APP -> {
+            com.openminis.app.ui.pro.RootToolboxSheet(
+                hub = proHubForSheets,
+                sessionId = sessionId,
+                focusFreeze = proUtilitySheet == ProHarnessBridge.UtilitySheet.FREEZE_APP,
+                onOpenTerminal = onOpenTerminal,
+                onDismiss = { ProHarnessBridge.closeUtilitySheet() },
+            )
+        }
+        ProHarnessBridge.UtilitySheet.AUDIT_HOOKS -> {
+            com.openminis.app.ui.pro.ProAuditSheet(
+                hub = proHubForSheets,
+                onDismiss = { ProHarnessBridge.closeUtilitySheet() },
+            )
+        }
+        ProHarnessBridge.UtilitySheet.STEPS, ProHarnessBridge.UtilitySheet.ARTIFACTS -> {
+            com.openminis.app.ui.pro.ProWorkspaceSheet(
+                hub = proHubForSheets,
+                sessionId = sessionId,
+                focusArtifacts = proUtilitySheet == ProHarnessBridge.UtilitySheet.ARTIFACTS,
+                onDismiss = { ProHarnessBridge.closeUtilitySheet() },
+            )
+        }
+        ProHarnessBridge.UtilitySheet.DIFF, ProHarnessBridge.UtilitySheet.REWIND -> {
+            com.openminis.app.ui.pro.ProSnapshotsSheet(
+                sessionId = sessionId,
+                focusRewind = proUtilitySheet == ProHarnessBridge.UtilitySheet.REWIND,
+                onDismiss = { ProHarnessBridge.closeUtilitySheet() },
+            )
+        }
+        ProHarnessBridge.UtilitySheet.NONE -> Unit
+    }
+    if (com.minispro.core.runtime.FeatureFlags.SKYDIVE_ENABLED) {
+        proSkydiveIssue?.let { issue ->
+            com.openminis.app.ui.pro.SkyDiveIssueDialog(
+                issue = issue,
+                onDismiss = { ProHarnessBridge.dismissSkydiveIssue() },
+            )
+        }
     }
 
     // [T-android-thinking-badge-navbar] Thinking-level sheet opened by tapping

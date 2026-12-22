@@ -4,7 +4,7 @@
     <!-- [T-android-user-ask-notify] user_ask background notification. -->
     <!-- [T-tool-preview-longpress-close] Long-press the tool status bar preview -->
     <!-- [T-mcp-oauth-signin-android] MCP browser sign-in (iOS #432) -->
-    <string name="app_name">Minis</string>
+    <string name="app_name">MinisPro</string>
     <string name="new_chat">Новый чат</string>
     <string name="settings">Настройки</string>
     <string name="providers">Провайдеры</string>

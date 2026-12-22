@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Minis</string>
+    <string name="app_name">MinisPro</string>
     <string name="new_chat">新对话</string>
     <string name="settings">设置</string>
     <string name="providers">AI 服务商</string>
@@ -222,6 +222,8 @@
     <string name="settings_skills_subtitle">管理 Minis Agent 的技能与指令</string>
     <string name="settings_memory">记忆</string>
     <string name="settings_memory_subtitle">跨会话保留的持久化知识</string>
+    <string name="settings_memory_graph">记忆图谱</string>
+    <string name="settings_memory_graph_subtitle">关系网图、时间滑块、截图相册与记忆体检</string>
     <string name="settings_mcp">MCP 集成</string>
     <string name="settings_mcp_subtitle">连接 Model Context Protocol 服务器</string>
     <string name="mcp_title">MCP 集成</string>
@@ -377,7 +379,7 @@
     <string name="settings_section_logs">日志</string>
     <string name="settings_logs_subtitle">查看与导出应用日志</string>
     <string name="settings_section_about">关于</string>
-    <string name="settings_about_minis">关于 Minis</string>
+    <string name="settings_about_minis">关于 MinisPro</string>
     <string name="settings_about_subtitle">版本与项目信息</string>
     <string name="settings_privacy_policy">隐私政策</string>
     <string name="settings_feedback">反馈问题</string>
@@ -385,7 +387,7 @@
     <string name="settings_feedback_telegram">反馈 (Telegram)</string>
     <string name="settings_feedback_email">反馈 (邮件)</string>
     <string name="about_title">关于</string>
-    <string name="about_minis_tagline">Minis 是住在你设备上的 AI Agent。你的密钥和文件留在本机；对话只发送给你选择的 AI 服务商。</string>
+    <string name="about_minis_tagline">MinisPro 是基于 OpenMinis (GPLv3) 的非官方衍生版本。你的密钥和文件留在本机；对话只发送给你选择的 AI 服务商。</string>
     <string name="about_links">链接</string>
     <string name="about_github_repository">GitHub 仓库</string>
     <string name="about_version_format">版本 %1$s (build %2$s)</string>
@@ -2099,8 +2101,8 @@
     <string name="crash_freq_dialog_share">分享日志</string>
     <string name="crash_freq_dialog_dismiss">暂不分享</string>
     <string name="crash_safe_mode_restart_needed">Minis 需要重启以完成恢复，请重新点击应用图标。</string>
-    <string name="crash_freq_email_subject">Minis 崩溃报告 %1$s</string>
-    <string name="crash_freq_email_body">附件为崩溃日志压缩包，已包含设备型号、Minis 版本和时间戳。</string>
+    <string name="crash_freq_email_subject">MinisPro 崩溃报告 %1$s</string>
+    <string name="crash_freq_email_body">附件为崩溃日志压缩包，已包含设备型号、MinisPro 版本和时间戳。</string>
     <string name="crash_freq_share_chooser">发送崩溃日志</string>
     <string name="crash_freq_pick_files_title">检测到最近多次闪退，是否分享以下日志给开发者</string>
     <string name="crash_freq_pick_continue">继续</string>
@@ -2267,7 +2269,7 @@
     <string name="selection_copy_as_markdown">复制为 Markdown</string>
     <string name="selection_copy_as_rich_text">复制为富文本</string>
     <string name="selection_copy_as_plain_text">复制为纯文本</string>
-    <string name="chat_input_placeholder_hint_5">Minis 可以把 ↩︎ 键设为发送或换行</string>
+    <string name="chat_input_placeholder_hint_5">MinisPro 可以把 ↩︎ 键设为发送或换行</string>
     <string name="chat_context_usage_hint">上下文已用 %1$s · %2$s</string>
     <string name="compact_progress">正在压缩… 已进行 %1$d 秒</string>
     <string name="compact_progress_split">正在压缩… %1$d 秒 · 分段摘要中（%2$d/%3$d）</string>

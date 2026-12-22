@@ -916,10 +916,10 @@ internal fun ToolCallPill(
             modifier = Modifier
                 .background(
                     ChatColors.toolCapsuleBg,
-                    CircleShape,
+                    RoundedCornerShape(14.dp),
                 )
-                .border(0.5.dp, ChatColors.toolBorder, CircleShape)
-                .clip(CircleShape)
+                .border(0.8.dp, if (isFailed) com.openminis.app.ui.motion.MinisProColors.dangerBorder else ChatColors.toolBorder, RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .combinedClickable(
                     onClick = { onOpenDetail(block.id) },
                     onLongClick = if (onRerunFromHere != null || onCopyDetails != null || onSearchInChat != null) {
@@ -927,7 +927,7 @@ internal fun ToolCallPill(
                     } else null,
                 )
                 .padding(horizontal = 12.dp)
-                .height(36.dp),
+                .height(38.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Status icon — always the typed tool icon. Color shifts to
@@ -1155,7 +1155,7 @@ internal fun ThinkingBlock(block: AssistantBlock, isStreaming: Boolean, isLast: 
         // One-shot auto-collapse when streaming for this block ends.
         if (shouldAutoCollapseThinking(isStreaming, userIntent)) expanded = false
     }
-    val thinkingBlue = Color(0xFF007AFF)
+    val thinkingBlue = com.openminis.app.ui.motion.MinisProColors.brain
     val charCount = block.content.length
     val charLabel = when {
         charCount >= 1000 -> "${charCount / 1000}K"
@@ -1182,11 +1182,11 @@ internal fun ThinkingBlock(block: AssistantBlock, isStreaming: Boolean, isLast: 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
-            .background(thinkingBlue.copy(alpha = 0.06f), RoundedCornerShape(12.dp))
-            .border(0.5.dp, thinkingBlue.copy(alpha = 0.15f), RoundedCornerShape(12.dp))
-            .clip(RoundedCornerShape(12.dp))
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(vertical = 5.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(com.openminis.app.ui.motion.MinisProColors.brainBg)
+            .border(0.75.dp, thinkingBlue.copy(alpha = 0.25f), RoundedCornerShape(16.dp))
+            .padding(horizontal = 13.dp, vertical = 9.dp),
     ) {
         Box {
             com.openminis.app.ui.components.GlassOrMaterialMenu(expanded = showThinkingMenu, onDismissRequest = { showThinkingMenu = false }) {
@@ -1266,8 +1266,20 @@ internal fun ThinkingBlock(block: AssistantBlock, isStreaming: Boolean, isLast: 
                     fontFamily = FontFamily.Monospace,
                     color = thinkingBlue.copy(alpha = 0.6f),
                 )
-                Spacer(modifier = Modifier.width(4.dp))
+                Spacer(modifier = Modifier.width(6.dp))
             }
+            Text(
+                text = "全景",
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = thinkingBlue,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(thinkingBlue.copy(alpha = 0.12f))
+                    .clickable { ProHarnessBridge.openBrainXRay() }
+                    .padding(horizontal = 7.dp, vertical = 2.dp),
+            )
+            Spacer(modifier = Modifier.width(4.dp))
             if (overHardCap) {
                 // [T-thinking-render-perf-android] No expand/collapse chevron —
                 // the content is too large for the inline Compose scroller.

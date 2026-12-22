@@ -73,27 +73,51 @@ fun OnboardingScreen(
 @Composable
 private fun WelcomeStep(onNext: () -> Unit) {
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(com.openminis.app.ui.motion.MinisProColors.pageBg),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(32.dp),
+            modifier = Modifier
+                .padding(horizontal = 28.dp)
+                .clip(RoundedCornerShape(30.dp))
+                .background(com.openminis.app.ui.motion.MinisProColors.cardBg)
+                .padding(horizontal = 28.dp, vertical = 40.dp),
         ) {
+            Box(
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(
+                                com.openminis.app.ui.motion.MinisProColors.accent,
+                                com.openminis.app.ui.motion.MinisProColors.brain,
+                            ),
+                        ),
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("M", color = androidx.compose.ui.graphics.Color.White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            Spacer(Modifier.height(22.dp))
             Text(
-                stringResource(R.string.onboarding_welcome_title),
-                style = MaterialTheme.typography.headlineLarge,
+                text = "欢迎使用 MinisPro",
+                style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
+                color = com.openminis.app.ui.motion.MinisProColors.textPrimary,
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(10.dp))
             Text(
-                stringResource(R.string.onboarding_welcome_subtitle),
-                style = MaterialTheme.typography.bodyLarge,
+                text = "全能手机 AI 工作台 · 液态玻璃 · 记忆星图 · 思考透视 · Root 超级能力",
+                style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = com.openminis.app.ui.motion.MinisProColors.textSecondary,
             )
-            Spacer(Modifier.height(48.dp))
-            MinisButton(onClick = onNext, modifier = Modifier.fillMaxWidth(0.6f)) {
+            Spacer(Modifier.height(34.dp))
+            MinisButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.onboarding_get_started))
             }
         }

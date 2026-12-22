@@ -478,9 +478,26 @@ class RootfsManager private constructor(private val context: Context) {
             // on the PARENT DIR. No-op when already writable / not yet present.
             dest.parentFile?.setWritable(true, true)
             if (dest.exists()) dest.setWritable(true, true)
-            context.assets.open(assetPath).use { input ->
-                dest.outputStream().use { out -> input.copyTo(out) }
+            val rawBytes = context.assets.open(assetPath).use { it.readBytes() }
+            val isBinary = rawBytes.size >= 4 && (0 until minOf(512, rawBytes.size)).any { rawBytes[it] == 0.toByte() }
+            val finalBytes = if (!isBinary && rawBytes.contains('\r'.code.toByte())) {
+                // Guard against Windows CRLF checkouts breaking BusyBox ash scripts.
+                val out = java.io.ByteArrayOutputStream(rawBytes.size)
+                var i = 0
+                while (i < rawBytes.size) {
+                    if (rawBytes[i] == '\r'.code.toByte() && i + 1 < rawBytes.size && rawBytes[i + 1] == '\n'.code.toByte()) {
+                        out.write('\n'.code)
+                        i += 2
+                    } else {
+                        out.write(rawBytes[i].toInt())
+                        i++
+                    }
+                }
+                out.toByteArray()
+            } else {
+                rawBytes
             }
+            dest.writeBytes(finalBytes)
             if (isUnderBinDir(prefix)) {
                 dest.setExecutable(true, false)
             }

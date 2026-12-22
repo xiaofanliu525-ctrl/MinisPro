@@ -15,6 +15,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -112,17 +114,46 @@ fun AboutScreen(onBack: () -> Unit) {
             SettingsRow(
                 icon = Icons.Outlined.Code,
                 iconColor = tileBlue,
-                title = stringResource(R.string.about_github_repository),
-                // Settings → ABOUT siblings (Privacy Policy / Submit GitHub
-                // Issues) all use openExternalUrl directly. The
-                // LocalInAppBrowserLauncher ambient defaults to a no-op when
-                // no InAppBrowserHost is in the tree above this screen — and
-                // nothing wraps Settings, so the row used to be a dead tap.
+                title = "MinisPro GitHub 仓库 / Repository",
+                onClick = { openExternalUrl(context, "https://github.com/xiaofanliu525-ctrl/MinisPro") },
+                trailing = { ExternalLinkIcon() },
+                showDivider = true,
+            )
+            SettingsRow(
+                icon = Icons.Outlined.Info,
+                iconColor = Color(0xFF5856D6),
+                title = "上游项目 OpenMinis / Upstream (GPLv3)",
                 onClick = { openExternalUrl(context, "https://github.com/OpenMinis/OpenMinis") },
+                trailing = { ExternalLinkIcon() },
+                showDivider = true,
+            )
+            SettingsRow(
+                icon = Icons.Outlined.Description,
+                iconColor = Color(0xFF34C759),
+                title = "GPL-3.0 许可证 / License",
+                onClick = { openExternalUrl(context, "https://github.com/xiaofanliu525-ctrl/MinisPro/blob/main/LICENSE") },
+                trailing = { ExternalLinkIcon() },
+                showDivider = true,
+            )
+            SettingsRow(
+                icon = Icons.Outlined.Description,
+                iconColor = Color(0xFFFF9500),
+                title = "修改声明 / Notice & Modifications",
+                onClick = { openExternalUrl(context, "https://github.com/xiaofanliu525-ctrl/MinisPro/blob/main/MINISPRO_NOTICE.md") },
                 trailing = { ExternalLinkIcon() },
                 showDivider = false,
             )
         }
+
+        Text(
+            text = "MinisPro 是基于 OpenMinis（v1.16，91901db）的非官方衍生作品，遵循 GPL-3.0 协议开源，按原样提供，不附带任何担保。\nMinisPro is an unofficial derivative work of OpenMinis (v1.16, commit 91901db), licensed under GPL-3.0 and distributed WITHOUT ANY WARRANTY.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+        )
 
         // T122: surface the existing UpdateChecker entry on the About screen.
         // The composable was already implemented but never wired anywhere, so

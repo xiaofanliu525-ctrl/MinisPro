@@ -27,5 +27,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Minis"
+rootProject.name = "MinisPro"
+include(":minispro-core")
 include(":app")

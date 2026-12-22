@@ -85,9 +85,10 @@ internal fun composerPlaceholderText(index: Int, soulName: String): String {
     // Defensive clamp: a saved index from a build with a larger pool must not
     // crash after the pool shrinks (rememberSaveable survives app upgrades).
     val safe = index.coerceIn(0, hints.size)
+    val displaySoul = if (soulName == "Minis" || soulName.isBlank()) "MinisPro" else soulName
     return if (safe == ComposerPlaceholderRotation.DEFAULT_INDEX) {
-        stringResource(R.string.chat_input_placeholder, soulName)
+        stringResource(R.string.chat_input_placeholder, displaySoul)
     } else {
-        stringResource(hints[safe - 1], soulName)
+        stringResource(hints[safe - 1], displaySoul)
     }
 }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ئۇيغۇرچە (ug). Machine translation from the English base, awaiting native-speaker review (FEAT-261111-10, OpenMinis/OpenMinis#479). Keep keys in base order. -->
 <resources>
-    <string name="app_name">Minis</string>
+    <string name="app_name">MinisPro</string>
     <string name="new_chat">يېڭى سۆھبەت</string>
     <string name="settings">تەڭشەكلەر</string>
     <string name="providers">تەمىنلىگۈچىلەر</string>

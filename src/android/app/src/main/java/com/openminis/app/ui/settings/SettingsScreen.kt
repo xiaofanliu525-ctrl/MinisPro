@@ -44,6 +44,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Handyman
+import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.Settings
@@ -95,6 +96,7 @@ fun SettingsScreen(
     onSkillsClick: () -> Unit = {},
     onTerminalClick: () -> Unit = {},
     onMemoryClick: () -> Unit = {},
+    onMemoryGraphClick: () -> Unit = {},
     /** [T-p2-agent-settings] Settings › Agents (delegation on/off), below Memory. */
     onAgentsClick: () -> Unit = {},
     onAgentToolsClick: () -> Unit = {},
@@ -269,6 +271,14 @@ fun SettingsScreen(
                     subtitle = stringResource(R.string.settings_memory_subtitle),
                     onClick = onMemoryClick,
                     selected = selectedRow == "Memory",
+                )
+                SettingsItem(
+                    icon = Icons.Outlined.Hub,
+                    iconColor = Color(0xFF0EA5E9),
+                    title = stringResource(R.string.settings_memory_graph),
+                    subtitle = stringResource(R.string.settings_memory_graph_subtitle),
+                    onClick = onMemoryGraphClick,
+                    selected = selectedRow == "MemoryGraph",
                 )
                 // [T-mcp-integration-android] MCP Integrations — below Memory.
                 // [T-android-mcp-icon-distinct] Dashboard (2x2 block grid) instead of
@@ -476,8 +486,8 @@ fun SettingsScreen(
                     iconColor = Color(0xFF007AFF),
                     title = stringResource(R.string.settings_privacy_policy),
                     subtitle = null,
-                    // iOS canonical URL — ContentView.swift / AddProviderView.swift
-                    onClick = { openExternalUrl(context, "https://openminis.github.io/privacy-policy.html") },
+                    // Downstream fork notice and local-first privacy summary.
+                    onClick = { openExternalUrl(context, "https://github.com/xiaofanliu525-ctrl/MinisPro/blob/main/MINISPRO_NOTICE.md") },
                 )
                 SettingsItem(
                     icon = Icons.Outlined.Feedback,
@@ -502,14 +512,6 @@ fun SettingsScreen(
                     onClick = {
                         showFeedbackSheet = false
                         openExternalUrl(context, buildBugReportUrl(context))
-                    },
-                )
-                FeedbackSheetItem(
-                    icon = Icons.AutoMirrored.Outlined.Send,
-                    title = stringResource(R.string.settings_feedback_telegram),
-                    onClick = {
-                        showFeedbackSheet = false
-                        openExternalUrl(context, "https://t.me/+2NzhOJuzRyI1YmM1")
                     },
                 )
                 FeedbackSheetItem(
@@ -560,7 +562,7 @@ private fun FeedbackSheetItem(
  * triage instead of asking the user to fill in environment details.
  *
  * URL shape:
- *   https://github.com/OpenMinis/OpenMinis/issues/new
+ *   https://github.com/xiaofanliu525-ctrl/MinisPro/issues/new
  *     ?template=bug_report.md
  *     &title=[Bug]
  *     &body=<percent-encoded markdown>
@@ -581,7 +583,7 @@ private fun buildBugReportUrl(context: android.content.Context): String {
     // since URLEncoder turns spaces into '+' which GitHub also accepts but
     // the spec calls for the literal "[Bug] " form.
     val title = java.net.URLEncoder.encode("[Bug] ", "UTF-8")
-    return "https://github.com/OpenMinis/OpenMinis/issues/new" +
+    return "https://github.com/xiaofanliu525-ctrl/MinisPro/issues/new" +
         "?template=bug_report.md" +
         "&title=$title" +
         "&body=$encodedBody"
@@ -594,9 +596,9 @@ private fun buildBugReportUrl(context: android.content.Context): String {
  */
 private fun buildFeedbackMailto(context: android.content.Context): String {
     val body = FeedbackEnvironment.current(context).mailBody()
-    val subject = java.net.URLEncoder.encode("Minis Feedback", "UTF-8")
+    val subject = java.net.URLEncoder.encode("MinisPro Feedback", "UTF-8")
     val encodedBody = java.net.URLEncoder.encode(body, "UTF-8")
-    return "mailto:dev@openminis.app?subject=$subject&body=$encodedBody"
+    return "mailto:?subject=$subject&body=$encodedBody"
 }
 
 /**

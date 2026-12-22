@@ -35,56 +35,54 @@ import androidx.compose.ui.unit.sp
 //
 // Names keep the `Teal` prefix only to avoid churning 90+ call sites; the
 // value is the contract, not the name.
-private val TealPrimary = Color(0xFF528AD2)
+// MinisPro 2.1 — Glacial Glass × Obsidian/Frost Brand DNA
+// Completely replaces OpenMinis's legacy teal/beige palette across all 58 screens.
+private val TealPrimary = Color(0xFF2F6BFF)
 private val TealOnPrimary = Color(0xFFFFFFFF)
-private val TealPrimaryContainer = Color(0xFFB2DFDB)
-private val TealOnPrimaryContainer = Color(0xFF00332F)
-private val TealSecondary = Color(0xFF4A6360)
+private val TealPrimaryContainer = Color(0xFFDCE7FF)
+private val TealOnPrimaryContainer = Color(0xFF0A2463)
+private val TealSecondary = Color(0xFF475569)
 private val TealOnSecondary = Color(0xFFFFFFFF)
-private val TealSecondaryContainer = Color(0xFFCCE8E4)
-private val TealOnSecondaryContainer = Color(0xFF05201D)
-private val TealTertiary = Color(0xFF46617A)
+private val TealSecondaryContainer = Color(0xFFE2E8F0)
+private val TealOnSecondaryContainer = Color(0xFF0F172A)
+private val TealTertiary = Color(0xFF0F766E)
 private val TealOnTertiary = Color(0xFFFFFFFF)
-private val TealTertiaryContainer = Color(0xFFCDE5FF)
-private val TealOnTertiaryContainer = Color(0xFF001D32)
-private val TealBackground = Color(0xFFF5FAFA)
-private val TealOnBackground = Color(0xFF171D1C)
-private val TealSurface = Color(0xFFF5FAFA)
-private val TealOnSurface = Color(0xFF171D1C)
-private val TealSurfaceVariant = Color(0xFFDAE5E2)
-private val TealOnSurfaceVariant = Color(0xFF3F4947)
-private val TealOutline = Color(0xFF6F7977)
+private val TealTertiaryContainer = Color(0xFFCCFBF1)
+private val TealOnTertiaryContainer = Color(0xFF042F2E)
+private val TealBackground = Color(0xFFF4F6FA)
+private val TealOnBackground = Color(0xFF0F172A)
+private val TealSurface = Color(0xFFF4F6FA)
+private val TealOnSurface = Color(0xFF0F172A)
+private val TealSurfaceVariant = Color(0xFFE6EAF2)
+private val TealOnSurfaceVariant = Color(0xFF475569)
+private val TealOutline = Color(0xFFCBD5E1)
 
-private val TealDarkPrimary = Color(0xFF6A94CE)
-private val TealDarkOnPrimary = Color(0xFF003737)
-private val TealDarkPrimaryContainer = Color(0xFF1A6B6B)
-private val TealDarkOnPrimaryContainer = Color(0xFFB2DFDB)
-private val TealDarkSecondary = Color(0xFFB1CCC8)
-private val TealDarkOnSecondary = Color(0xFF1C3532)
-private val TealDarkSecondaryContainer = Color(0xFF334B48)
-private val TealDarkOnSecondaryContainer = Color(0xFFCCE8E4)
-private val TealDarkBackground = Color(0xFF0E1514)
-private val TealDarkOnBackground = Color(0xFFDEE4E2)
-private val TealDarkSurface = Color(0xFF0E1514)
-private val TealDarkOnSurface = Color(0xFFDEE4E2)
-private val TealDarkSurfaceVariant = Color(0xFF3F4947)
-private val TealDarkOnSurfaceVariant = Color(0xFFBEC9C6)
-private val TealDarkOutline = Color(0xFF899390)
+private val TealDarkPrimary = Color(0xFF5B8EFF)
+private val TealDarkOnPrimary = Color(0xFF041436)
+private val TealDarkPrimaryContainer = Color(0xFF1A3266)
+private val TealDarkOnPrimaryContainer = Color(0xFFDCE7FF)
+private val TealDarkSecondary = Color(0xFFAAB4C8)
+private val TealDarkOnSecondary = Color(0xFF0F172A)
+private val TealDarkSecondaryContainer = Color(0xFF1E2433)
+private val TealDarkOnSecondaryContainer = Color(0xFFE2E8F0)
+private val TealDarkBackground = Color(0xFF05070B)
+private val TealDarkOnBackground = Color(0xFFF1F5F9)
+private val TealDarkSurface = Color(0xFF05070B)
+private val TealDarkOnSurface = Color(0xFFF1F5F9)
+private val TealDarkSurfaceVariant = Color(0xFF1E2433)
+private val TealDarkOnSurfaceVariant = Color(0xFF94A3B8)
+private val TealDarkOutline = Color(0xFF334155)
 
-// Neutral grouped-card surfaces (iOS-style system-grouped background).
-// Override Material3's tonal `surfaceContainer*` so cards don't pick up the
-// teal primary tint.
-// Light: page = #F2F2F7 gray, card = white
-// Dark:  page = #000, card = #1C1C1E
-private val NeutralGroupedBg = Color(0xFFF2F2F7)
+// MinisPro modern frosted grouped surfaces
+private val NeutralGroupedBg = Color(0xFFF4F6FA)
 private val NeutralGroupedCard = Color(0xFFFFFFFF)
-private val NeutralGroupedCardElevated = Color(0xFFF7F7FA)
-private val NeutralOutline = Color(0xFFD1D1D6)
+private val NeutralGroupedCardElevated = Color(0xFFF8FAFC)
+private val NeutralOutline = Color(0xFFE2E8F0)
 
-private val NeutralDarkGroupedBg = Color(0xFF000000)
-private val NeutralDarkGroupedCard = Color(0xFF1C1C1E)
-private val NeutralDarkGroupedCardElevated = Color(0xFF2C2C2E)
-private val NeutralDarkOutline = Color(0xFF38383A)
+private val NeutralDarkGroupedBg = Color(0xFF05070B)
+private val NeutralDarkGroupedCard = Color(0xFF12151C)
+private val NeutralDarkGroupedCardElevated = Color(0xFF1B1F29)
+private val NeutralDarkOutline = Color(0xFF262C3A)
 
 private val LightColorScheme = lightColorScheme(
     primary = TealPrimary,
@@ -148,10 +146,10 @@ fun minisFabColor(): Color = LocalChatPalette.current.fabAccent
 // DropdownMenu uses extraSmall, Dialog uses extraLarge, BottomSheet uses extraLarge
 private val MinisShapes = Shapes(
     extraSmall = RoundedCornerShape(12.dp),   // DropdownMenu, Tooltip, OutlinedTextField default
-    small = RoundedCornerShape(12.dp),        // Chip, TextField
-    medium = RoundedCornerShape(20.dp),       // Card, Snackbar
-    large = RoundedCornerShape(24.dp),        // NavigationDrawer
-    extraLarge = RoundedCornerShape(28.dp),   // Dialog, BottomSheet
+    small = RoundedCornerShape(14.dp),        // Chip, TextField
+    medium = RoundedCornerShape(22.dp),       // Card, Snackbar
+    large = RoundedCornerShape(28.dp),        // NavigationDrawer
+    extraLarge = RoundedCornerShape(32.dp),   // Dialog, BottomSheet
 )
 
 @Composable

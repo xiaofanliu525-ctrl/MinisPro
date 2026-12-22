@@ -40,8 +40,12 @@ fun SettingsSection(
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
         )
         Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(22.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = androidx.compose.foundation.BorderStroke(
+                0.75.dp,
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+            ),
             tonalElevation = 0.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {

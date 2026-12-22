@@ -504,7 +504,7 @@ class ScheduledTaskManager(private val context: Context) {
                 error = if (ok) null else (error ?: "error"),
             )
         }
-        const val ACTION_FIRE = "com.openminis.app.scheduled.FIRE"
+        const val ACTION_FIRE = "com.minispro.app.scheduled.FIRE"
         const val EXTRA_TASK_ID = "task_id"
         const val EXTRA_TRIGGER_AT = "trigger_at"
         /** [T-port-sched-notif-single] The retired per-task completion channel. */

@@ -32,8 +32,8 @@ object KeepOnlineNotifier {
     private const val SETTINGS_LINK = "minis://settings/system-permissions"
 
     /** MainActivity raises the repair prompt when it starts with this extra. */
-    const val EXTRA_PROMPT_REPAIR = "com.openminis.app.a11y.PROMPT_REPAIR"
-    const val ACTION_STOP = "com.openminis.app.a11y.STOP_KEEP_ONLINE"
+    const val EXTRA_PROMPT_REPAIR = "com.minispro.app.a11y.PROMPT_REPAIR"
+    const val ACTION_STOP = "com.minispro.app.a11y.STOP_KEEP_ONLINE"
 
     internal fun restored(context: Context) {
         val stop = PendingIntent.getBroadcast(

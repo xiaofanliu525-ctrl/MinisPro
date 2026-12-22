@@ -1,0 +1,3 @@
+# Keep Unix LF line endings on shell scripts and Alpine sandbox mount assets
+*.sh text eol=lf
+src/android/app/src/main/assets/default_mount/** text eol=lf

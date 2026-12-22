@@ -4171,7 +4171,7 @@ private fun SessionRow(
             Text(
                 text = timeText,
                 fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.outline,
+                color = com.openminis.app.ui.motion.MinisProColors.textSecondary,
             )
         }
     }

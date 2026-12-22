@@ -1165,38 +1165,42 @@ fun ChatSplitScaffoldRoute(
                 }
             },
             listPane = { selectedSessionId, draftPlaceholderId, onSessionSelected ->
-                com.openminis.app.ui.sessions.SessionListScreen(
-                    chatRepository = chatRepository,
-                    providerRepository = providerRepository,
-                    // Selecting a session drives the PANE navigator, not the
-                    // NavHost: in two-pane mode a push would replace the whole
-                    // screen instead of swapping the detail column. In single-pane
-                    // the pane navigator performs the equivalent push itself, so
-                    // phone behaviour is unchanged.
-                    onSessionClick = onSessionSelected,
-                    onNewChat = onSessionSelected,
-                    onSettingsClick = { navController.safeNavigate(Routes.SETTINGS) },
-                    onAddProviderClick = { navController.safeNavigate(Routes.ADD_PROVIDER) },
-                    onSelectModelsClick = { navController.safeNavigate(Routes.ONBOARDING_MODELS) },
-                    onRestoreBackupClick = {
-                        navController.currentBackStackEntry?.savedStateHandle?.set(Routes.BACKUP_INITIAL_TAB_KEY, 1)
-                        navController.safeNavigate(Routes.BACKUP)
-                    },
-                    onTerminalClick = { navController.safeNavigate(Routes.terminal()) },
-                    onRootfsClick = { navController.safeNavigate(Routes.ROOTFS_MANAGEMENT) },
-                    onScheduledTasksClick = { navController.safeNavigate(Routes.SCHEDULED_TASKS) },
-                    // [FEAT-261126-02] Long-press > Schedule > <mode>: a new task for that chat.
-                    onScheduleSession = { sessionId, kind ->
-                        navController.safeNavigate(Routes.scheduledTaskNew(kind, sessionId))
-                    },
-                    onNetworkPageClick = { route -> navController.safeNavigate(route) },
-                    selectedSessionId = selectedSessionId,
-                    onDetailPlaceholderKind = { detailPlaceholderKind = it },
-                    onVisibleSessions = { visibleSessions = it },
-                    // [T-android-draft-placeholder-row] Synthetic "New Chat" row,
-                    // never persisted — see the listPane param docs.
-                    draftPlaceholderId = draftPlaceholderId,
-                )
+                val sessionListContent: @Composable () -> Unit = {
+                    com.openminis.app.ui.sessions.SessionListScreen(
+                        chatRepository = chatRepository,
+                        providerRepository = providerRepository,
+                        onSessionClick = onSessionSelected,
+                        onNewChat = onSessionSelected,
+                        onSettingsClick = { navController.safeNavigate(Routes.SETTINGS) },
+                        onAddProviderClick = { navController.safeNavigate(Routes.ADD_PROVIDER) },
+                        onSelectModelsClick = { navController.safeNavigate(Routes.ONBOARDING_MODELS) },
+                        onRestoreBackupClick = {
+                            navController.currentBackStackEntry?.savedStateHandle?.set(Routes.BACKUP_INITIAL_TAB_KEY, 1)
+                            navController.safeNavigate(Routes.BACKUP)
+                        },
+                        onTerminalClick = { navController.safeNavigate(Routes.terminal()) },
+                        onRootfsClick = { navController.safeNavigate(Routes.ROOTFS_MANAGEMENT) },
+                        onScheduledTasksClick = { navController.safeNavigate(Routes.SCHEDULED_TASKS) },
+                        onScheduleSession = { sessionId, kind ->
+                            navController.safeNavigate(Routes.scheduledTaskNew(kind, sessionId))
+                        },
+                        onNetworkPageClick = { route -> navController.safeNavigate(route) },
+                        selectedSessionId = selectedSessionId,
+                        onDetailPlaceholderKind = { detailPlaceholderKind = it },
+                        onVisibleSessions = { visibleSessions = it },
+                        draftPlaceholderId = draftPlaceholderId,
+                    )
+                }
+                if (shouldUseTwoPane()) {
+                    sessionListContent()
+                } else {
+                    com.openminis.app.ui.workbench.ProWorkbenchShell(
+                        navController = navController,
+                        chatHomeContent = sessionListContent,
+                        onNavigateRoute = { route -> navController.safeNavigate(route) },
+                        chatRepository = chatRepository,
+                    )
+                }
             },
             detailPane = { sessionId, onBackInPane, onNewChatInPane, onMoveToInPane,
                 onToggleSidebar, sidebarCollapsed ->
@@ -1269,6 +1273,7 @@ fun ChatSplitScaffoldRoute(
                     },
                     onModelGroupsClick = { navController.safeNavigate(Routes.MODEL_GROUPS) },
                     onEditProviderClick = { id -> navController.safeNavigate(Routes.providerDetail(id)) },
+                    onNavigateRoute = { route -> navController.safeNavigate(route) },
                 )
             },
         )

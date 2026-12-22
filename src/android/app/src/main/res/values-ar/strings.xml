@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- العربية (ar). Generated from the English base; keep keys in base order. -->
 <resources>
-    <string name="app_name">Minis</string>
+    <string name="app_name">MinisPro</string>
     <string name="new_chat">محادثة جديدة</string>
     <string name="settings">الإعدادات</string>
     <string name="providers">المزوّدون</string>

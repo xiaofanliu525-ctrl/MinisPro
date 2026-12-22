@@ -37,6 +37,7 @@ fun statsBuildValue(name: String): String =
 
 android {
     namespace = "com.openminis.app"
+    ndkVersion = "28.2.13676358"
     // [T-android-dynamic-island] Bumped 35→36 so the Android 16 (Baklava)
     // Live Updates APIs — Notification.ProgressStyle, FLAG_PROMOTED_ONGOING,
     // NotificationManager.canPostPromotedNotifications(), setShortCriticalText —
@@ -46,11 +47,11 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.openminis.app"
+        applicationId = "com.minispro.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 48
-        versionName = "1.16-beta.10"
+        versionCode = 104
+        versionName = "2.4.0-pro.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -77,7 +78,7 @@ android {
         // prerelease flag and cut a tag at its first '-') see them as version
         // 0 and never offer them. UPDATE_CHANNEL is the channel a fresh
         // install starts on; the user can switch to beta in About.
-        buildConfigField("String", "RELEASE_REPO", "\"OpenMinis/OpenMinis\"")
+        buildConfigField("String", "RELEASE_REPO", "\"xiaofanliu525-ctrl/MinisPro\"")
         buildConfigField("String", "UPDATE_CHANNEL", "\"stable\"")
 
         // [FEAT-261115-06] Usage statistics; empty unless the build injects them.
@@ -221,15 +222,15 @@ android {
         create("github") {
             dimension = "distribution"
             isDefault = true
-            buildConfigField("boolean", "SELF_UPDATE", "true")
-            buildConfigField("boolean", "AUTO_UPDATE_CHECK", "true")
-            buildConfigField("boolean", "IN_APP_INSTALL", "true")
+            buildConfigField("boolean", "SELF_UPDATE", "false")
+            buildConfigField("boolean", "AUTO_UPDATE_CHECK", "false")
+            buildConfigField("boolean", "IN_APP_INSTALL", "false")
         }
         create("store") {
             dimension = "distribution"
-            buildConfigField("boolean", "SELF_UPDATE", "true")
+            buildConfigField("boolean", "SELF_UPDATE", "false")
             buildConfigField("boolean", "AUTO_UPDATE_CHECK", "false")
-            buildConfigField("boolean", "IN_APP_INSTALL", "true")
+            buildConfigField("boolean", "IN_APP_INSTALL", "false")
         }
     }
 
@@ -515,6 +516,7 @@ androidComponents {
 }
 
 dependencies {
+    implementation(project(":minispro-core"))
     // Compose BOM
     val composeBom = platform("androidx.compose:compose-bom:2025.09.00")
     implementation(composeBom)

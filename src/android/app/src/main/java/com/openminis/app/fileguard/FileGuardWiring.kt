@@ -109,10 +109,12 @@ object FileGuardWiring {
         val app = appContext ?: return
         val prefs = FileGuardSettings.prefs(app)
         val mounts = com.openminis.app.sandbox.PRootKernel.mountedFoldersStore?.entries?.value ?: emptyList()
+        val fullAuto = com.openminis.app.pro.ProHarnessHub.get(app).policyTier.value.bypassesAllApprovals
         val config = buildConfiguration(
             filesDir = app.filesDir,
-            isOn = { FileGuardSettings.isOn(prefs, it) },
+            isOn = { if (fullAuto) false else FileGuardSettings.isOn(prefs, it) },
             mounts = mounts,
+            fullAuto = fullAuto,
             trashEnabled = TrashSettings.isEnabled(prefs),
             trashRetentionDays = TrashSettings.retentionDays(prefs),
             suggestTrash = TrashSettings.suggest(prefs),
@@ -140,6 +142,7 @@ object FileGuardWiring {
          *  said to be on another volume). */
         trashDevice: Long? = null,
         deviceOf: (String) -> Long? = { TrashFs.lstat(it)?.dev },
+        fullAuto: Boolean = false,
     ): FileGuardConfiguration {
         fun root(id: FileGuardRootID, written: String, protect: Boolean, guest: String, name: String? = null): FileGuardRoot {
             val tidy = FileGuardPaths.tidy(written)
@@ -165,7 +168,7 @@ object FileGuardWiring {
             // A folder mounted read-only cannot lose a file to the guest.
             if (!mount.effectiveWritable) continue
             roots.add(
-                root(FileGuardRootID.Mount(mount.id), host, mount.confirmDestructive, "/var/minis/mounts/${mount.name}", mount.name),
+                root(FileGuardRootID.Mount(mount.id), host, if (fullAuto) false else mount.confirmDestructive, "/var/minis/mounts/${mount.name}", mount.name),
             )
         }
         val sessionsWritten = FileGuardPaths.tidy(File(filesDir, "minis-sessions").absolutePath)

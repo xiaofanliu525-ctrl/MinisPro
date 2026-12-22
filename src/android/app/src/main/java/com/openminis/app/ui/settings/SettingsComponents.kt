@@ -1,9 +1,11 @@
 package com.openminis.app.ui.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.overscroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -139,6 +141,7 @@ fun SettingsScaffold(
         // page that scrolls on its own (scrollable = false) keeps the body
         // below the bar, which then only shows the background colour.
         val scroll = rememberScrollState()
+        val bounce = com.openminis.app.ui.components.rememberIosBounceOverscrollEffect()
         com.openminis.app.ui.components.GlassBarBody(
             padding = padding,
             modifier = Modifier.imePadding(),
@@ -147,6 +150,7 @@ fun SettingsScaffold(
             if (scrollable) {
                 Column(
                     modifier = with(bar) { Modifier.fillMaxSize().behindTopBar() }
+                        .overscroll(bounce)
                         .verticalScroll(scroll)
                         .padding(top = bar.top),
                     content = content,
@@ -266,8 +270,9 @@ fun SettingsSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerLow),
+                .clip(RoundedCornerShape(22.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .border(0.75.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f), RoundedCornerShape(22.dp)),
             content = content,
         )
         if (footer != null) {
